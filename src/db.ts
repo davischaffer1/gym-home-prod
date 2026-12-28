@@ -4,7 +4,13 @@ import Dexie, { type Table } from 'dexie';
    TIPOS
    ══════════════════════════════════════════════════════════ */
 
+export interface WorkoutFolder {
+  id?: number;
+  name: string;
+}
+
 export interface Workout {
+  folderId?: number;
   id?: number;
   name: string;
   createdAt: number;
@@ -190,6 +196,7 @@ export interface NutritionGoal {
    ══════════════════════════════════════════════════════════ */
 
 class GymDB extends Dexie {
+  workoutFolders!: Table<WorkoutFolder, number>;
   workouts!: Table<Workout, number>;
   exercises!: Table<Exercise, number>;
   sessions!: Table<Session, number>;
@@ -278,6 +285,12 @@ class GymDB extends Dexie {
       foods: '++id, name, category, isFavorite',
       mealEntries: '++id, date, mealType, foodId',
       nutritionGoals: '++id',
+    });
+
+    // O Dexie mantém as tabelas anteriores. Treinos antigos continuam sem pasta.
+    this.version(8).stores({
+      workoutFolders: '++id',
+      workouts: '++id, name, createdAt, folderId',
     });
   }
 }

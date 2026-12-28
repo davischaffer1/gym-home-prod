@@ -1,8 +1,9 @@
+import WorkoutList from './WorkoutList';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { type ReactNode } from 'react';
-import { ChevronRight, Flame, Plus, Play } from 'lucide-react';
-import { db, type Workout, type Session } from './db';
-import { Heading, LinkRow, Ring, groups, photo, useToday } from './Design';
+import { Flame, Plus, Play } from 'lucide-react';
+import { db, type Workout, type WorkoutFolder, type Session } from './db';
+import { Heading, LinkRow, Ring, groups, useToday } from './Design';
 import { dayMonth, localDay, offset, streak } from './dates';
 import { calculateRecoveryByGroup } from './recovery';
 import { getActiveSession } from './activeSession';
@@ -11,13 +12,17 @@ interface Props {
   workouts: Workout[];
   sessions: Session[];
   start: (id: number) => void;
-  editor: (workout: Workout) => ReactNode;
+  folders: WorkoutFolder[];
+  create: (id?: number) => void;
+  editor: (workout: Workout, move: () => void) => ReactNode;
   selected: number | null;
   select: (id: number | null) => void;
   nav: ReactNode;
   agenda: (date: string) => void;
 }
 export default function Home({
+  folders,
+  create,
   workouts,
   sessions,
   start,
@@ -58,7 +63,7 @@ export default function Home({
   const worked = new Set(sessions.map((s) => localDay(new Date(s.startedAt))));
   function launch() {
     if (!next) {
-      location.hash = '/new';
+      create();
       return;
     }
     if (exs.length || ongoing) {
@@ -139,37 +144,9 @@ export default function Home({
           </div>
         </a>
       </div>
-      <div className="between">
-        <h2>Meus treinos</h2>
-        <a className="hot" aria-label="Novo treino" href="#/new">
-          <Plus />
-        </a>
-      </div>
-      {workouts.map((w) => (
-        <div key={w.id} className="workout">
-          <button
-            className="item"
-            aria-expanded={selected === w.id}
-            onClick={() => {
-              select(selected === w.id ? null : w.id!);
-            }}
-          >
-            <img
-              alt=""
-              src={photo(
-                w.name,
-                exercises.find((e) => e.workoutId === w.id)
-              )}
-            />
-            <strong>{w.name}</strong>
-            <ChevronRight size={21} />
-          </button>
-          {selected === w.id && editor(w)}
-        </div>
-      ))}
-      {!workouts.length && (
-        <p className="empty">Seus treinos vão aparecer aqui.</p>
-      )}
+      <WorkoutList
+        {...{ folders, workouts, exercises, selected, select, create, editor }}
+      />
       <LinkRow action={() => (location.hash = '/achievements')}>
         Conquistas
       </LinkRow>
