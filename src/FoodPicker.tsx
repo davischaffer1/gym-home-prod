@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type Food } from './db';
+import type { Food } from './db';
 import { FOOD_CATEGORIES, MEAL_LABELS } from './foodDatabase';
 import { searchFoods, calcMacrosForQuantity } from './nutrition';
-import { Modal, Button, Input, Chip, Badge } from './ui';
+import { Modal, Input, Chip } from './ui';
 import { PunchButton } from './Motion';
 
 interface Props {
@@ -46,27 +46,32 @@ export default function FoodPicker({ onAdd, onClose, mealType }: Props) {
     }
   }
 
-  function handleAdd() {
-    if (!selectedFood) return;
-    const q = parseFloat(quantity.replace(',', '.'));
-    if (!q || q <= 0) return;
+  const saving = useRef(false);
+  async function handleAdd() {
+    if (!selectedFood || saving.current) return;
+    const q = Number(quantity.replace(',', '.'));
+    if (!Number.isFinite(q) || q <= 0)
+      return alert('Informe uma quantidade válida.');
+    saving.current = true;
 
     const macros = calcMacrosForQuantity(selectedFood, q);
 
-    onAdd({
-      foodId: selectedFood.id!,
-      foodName: selectedFood.name,
-      quantityG: q,
-      kcal: macros.kcal,
-      protein: macros.protein,
-      carbs: macros.carbs,
-      fat: macros.fat,
-      fiber: macros.fiber,
-    });
-
-    // Reseta pra permitir adicionar outro
-    setSelectedFood(null);
-    setQuery('');
+    try {
+      await onAdd({
+        foodId: selectedFood.id!,
+        foodName: selectedFood.name,
+        quantityG: q,
+        kcal: macros.kcal,
+        protein: macros.protein,
+        carbs: macros.carbs,
+        fat: macros.fat,
+        fiber: macros.fiber,
+      });
+    } catch {
+      alert('Não foi possível adicionar o alimento. Tente novamente.');
+    } finally {
+      saving.current = false;
+    }
   }
 
   // ═══ TELA DE ADICIONAR QUANTIDADE ═══
@@ -157,7 +162,11 @@ export default function FoodPicker({ onAdd, onClose, mealType }: Props) {
             </div>
 
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.04]">
-              <MacroPill label="Proteína" value={macros.protein} color="text-accent" />
+              <MacroPill
+                label="Proteína"
+                value={macros.protein}
+                color="text-accent"
+              />
               <MacroPill label="Carbo" value={macros.carbs} color="text-info" />
               <MacroPill label="Gordura" value={macros.fat} color="text-sci" />
             </div>

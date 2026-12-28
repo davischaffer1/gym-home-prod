@@ -84,36 +84,35 @@ export async function getOrCreateGoal(
   age: number,
   sex: 'M' | 'F'
 ): Promise<NutritionGoal> {
-  const existing = await db.nutritionGoals.toCollection().first();
-  if (existing) return existing;
+  return db.transaction('rw', db.nutritionGoals, async () => {
+    const existing = await db.nutritionGoals.toCollection().first();
+    if (existing) return existing;
 
-  const macros = calculateMacros(
-    weightKg,
-    heightCm,
-    age,
-    sex,
-    'moderado',
-    'maintenance'
-  );
+    const macros = calculateMacros(
+      weightKg,
+      heightCm,
+      age,
+      sex,
+      'moderado',
+      'maintenance'
+    );
 
-  const id = await db.nutritionGoals.add({
-    goalType: 'maintenance',
-    targetKcal: macros.kcal,
-    targetProtein: macros.protein,
-    targetCarbs: macros.carbs,
-    targetFat: macros.fat,
-    targetFiber: macros.fiber,
-    mealDistribution: DEFAULT_DISTRIBUTION,
-    updatedAt: Date.now(),
+    const id = await db.nutritionGoals.add({
+      goalType: 'maintenance',
+      targetKcal: macros.kcal,
+      targetProtein: macros.protein,
+      targetCarbs: macros.carbs,
+      targetFat: macros.fat,
+      targetFiber: macros.fiber,
+      mealDistribution: DEFAULT_DISTRIBUTION,
+      updatedAt: Date.now(),
+    });
+
+    return (await db.nutritionGoals.get(id))!;
   });
-
-  return (await db.nutritionGoals.get(id))!;
 }
 
-export async function updateGoal(
-  id: number,
-  updates: Partial<NutritionGoal>
-) {
+export async function updateGoal(id: number, updates: Partial<NutritionGoal>) {
   await db.nutritionGoals.update(id, {
     ...updates,
     updatedAt: Date.now(),
@@ -287,9 +286,9 @@ export function pct(value: number, target: number): number {
    ANÁLISE HISTÓRICA
    ══════════════════════════════════════════════════════════ */
 
-export async function getDailyHistory(days = 30): Promise<
-  { date: string; summary: DaySummary; adherence: number }[]
-> {
+export async function getDailyHistory(
+  days = 30
+): Promise<{ date: string; summary: DaySummary; adherence: number }[]> {
   const goal = await db.nutritionGoals.toCollection().first();
   const targetKcal = goal?.targetKcal ?? 0;
 
@@ -430,14 +429,16 @@ export async function getWaterGoal(weightKg: number): Promise<number> {
 }
 
 export async function addWater(date: string, ml: number) {
-  const existing = await db.dailyLogs.where('date').equals(date).first();
-  if (existing?.id) {
-    await db.dailyLogs.update(existing.id, {
-      waterMl: (existing.waterMl ?? 0) + ml,
-    });
-  } else {
-    await db.dailyLogs.add({ date, waterMl: ml });
-  }
+  return db.transaction('rw', db.dailyLogs, async () => {
+    const existing = await db.dailyLogs.where('date').equals(date).first();
+    if (existing?.id) {
+      await db.dailyLogs.update(existing.id, {
+        waterMl: (existing.waterMl ?? 0) + ml,
+      });
+    } else {
+      await db.dailyLogs.add({ date, waterMl: ml });
+    }
+  });
 }
 
 export async function getWater(date: string): Promise<number> {

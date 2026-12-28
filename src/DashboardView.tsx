@@ -1,3 +1,4 @@
+import {localDay,streak as computeStreak} from './dates'
 import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
@@ -9,7 +10,6 @@ import {
   countFiberVolumeByGroup,
   extract1RMTimeline,
   forecastPR,
-  estimate1RMPrecise,
 } from './trainingScience';
 import {
   calculateReadiness,
@@ -18,7 +18,7 @@ import {
   calculateSessionRPE,
 } from './sportsScience';
 import { ForceLineChart, ForceBarChart } from './ForceCharts';
-import { SubScreen, Card, SectionTitle, Badge } from './ui';
+import { SubScreen, Card, Badge } from './ui';
 import { StaggerItem } from './Motion';
 import { motion } from 'framer-motion';
 import EnergyBalanceCard from './EnergyBalanceCard';
@@ -146,7 +146,7 @@ export default function DashboardView({ onBack, bottomNav }: Props) {
   const dailyLoads = (() => {
     const map = new Map<string, number>();
     for (const s of sessions) {
-      const key = new Date(s.startedAt).toISOString().slice(0, 10);
+      const key = localDay(new Date(s.startedAt));
       const durationMin = Math.round(
         (s.finishedAt! - s.startedAt - (s.totalPausedMs ?? 0)) / 60000
       );
@@ -218,7 +218,7 @@ export default function DashboardView({ onBack, bottomNav }: Props) {
     for (let i = 13; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+      const key = localDay(d);
       const load = dailyLoads.find((l) => l.date === key)?.load ?? 0;
       data.push({
         label: d.getDate().toString().padStart(2, '0'),
@@ -922,30 +922,4 @@ function formatTotalTime(totalMinutes: number) {
   const m = totalMinutes % 60;
   if (h === 0) return `${m}m`;
   return `${h}h${m}m`;
-}
-
-function computeStreak(timestamps: number[]) {
-  const days = new Set(
-    timestamps.map((t) => new Date(t).toISOString().slice(0, 10))
-  );
-  if (days.size === 0) return 0;
-
-  let streak = 0;
-  const cursor = new Date();
-  while (true) {
-    const key = cursor.toISOString().slice(0, 10);
-    if (days.has(key)) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    } else if (
-      streak === 0 &&
-      key === new Date().toISOString().slice(0, 10)
-    ) {
-      cursor.setDate(cursor.getDate() - 1);
-      continue;
-    } else {
-      break;
-    }
-  }
-  return streak;
 }

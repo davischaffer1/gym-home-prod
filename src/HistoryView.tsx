@@ -4,13 +4,10 @@ import { useState } from 'react';
 import {
   SubScreen,
   Card,
-  SectionTitle,
   Badge,
-  StatCard,
 } from './ui';
 import {
   getBestSetBy1RM,
-  estimate1RMPrecise,
   rpeToRIR,
 } from './trainingScience';
 import { EmptyState, LoadingState } from './StateViews';
@@ -54,8 +51,10 @@ export default function HistoryView({ onBack }: Props) {
   async function deleteSession(sessionId: number) {
     if (!confirm('Apagar essa sessão? As séries também serão apagadas.'))
       return;
-    await db.sets.where('sessionId').equals(sessionId).delete();
-    await db.sessions.delete(sessionId);
+    await db.transaction('rw', db.sets, db.sessions, async () => {
+      await db.sets.where('sessionId').equals(sessionId).delete();
+      await db.sessions.delete(sessionId);
+    })
   }
 
   return (

@@ -74,7 +74,7 @@ export default function RestTimer({ seconds, adjustSignal = 0, onClose }: Props)
 
   function addTime(delta: number) {
     setRemaining((r) => Math.max(0, r + delta));
-    setDeadline((d) => (d === null ? null : d + delta * 1000));
+    setDeadline((d) => (d === null ? null : Math.max(Date.now(),d) + delta * 1000));
   }
 
   function togglePause() {

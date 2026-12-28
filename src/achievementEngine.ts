@@ -1,3 +1,4 @@
+import {localDay,streak as computeStreak} from './dates'
 import { db } from './db';
 import { ACHIEVEMENTS, type UserStats } from './achievements';
 
@@ -123,7 +124,7 @@ export async function checkAndUnlockAchievements(): Promise<string[]> {
 
 function computeStreaks(timestamps: number[]) {
   const days = new Set(
-    timestamps.map((t) => new Date(t).toISOString().slice(0, 10))
+    timestamps.map((t) => localDay(new Date(t)))
   );
   if (days.size === 0) return { current: 0, max: 0 };
 
@@ -147,21 +148,7 @@ function computeStreaks(timestamps: number[]) {
     }
   }
 
-  // Streak atual (a partir de hoje)
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  let currentStreak = 0;
-  if (days.has(today) || days.has(yesterday)) {
-    let cursor = days.has(today) ? today : yesterday;
-    while (days.has(cursor)) {
-      currentStreak++;
-      const d = new Date(cursor);
-      d.setDate(d.getDate() - 1);
-      cursor = d.toISOString().slice(0, 10);
-    }
-  }
-
-  return { current: currentStreak, max };
+  return {current: computeStreak(timestamps),max};
 }
 
 function computeConsecutiveWeeks(timestamps: number[]) {

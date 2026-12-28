@@ -8,7 +8,7 @@ import {
 } from './exerciseLibrary';
 
 interface Props {
-  onAdd: (name: string, group?: string) => void;
+  onAdd: (name: string, group?: string, equipment?: string) => void;
   onClose: () => void;
 }
 
@@ -94,7 +94,7 @@ export default function ExercisePicker({ onAdd, onClose }: Props) {
           {filtered.map((ex) => (
             <button
             key={ex.name}
-            onClick={() => onAdd(ex.name, ex.group)}
+            onClick={() => onAdd(ex.name, ex.group, ex.equipment)}
               className="w-full text-left bg-bg-1 hover:bg-bg-2 rounded-lg px-4 py-3 transition flex justify-between items-center"
             >
               <div>

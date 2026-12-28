@@ -1,0 +1,1189 @@
+:root {
+  --orange: #ff7018;
+  --white: #fff8ef;
+  --muted: #cfcac4;
+  --line: 1px solid #353330;
+  --unit: clamp(13px, 3.65vw, 17px);
+  color-scheme: dark;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.fit {
+  margin: auto;
+  max-width: 29em;
+  font-size: var(--unit);
+  padding: calc(1.2em + env(safe-area-inset-top)) 1.88em
+    calc(7.6em + env(safe-area-inset-bottom));
+  line-height: 1.23;
+  color: var(--white);
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.fit h1,
+.fit h2,
+.headline b,
+.kcal b {
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+.fit h1 {
+  font-size: 2.5em;
+}
+.fit h2 {
+  font-size: 1.36em;
+  line-height: 1.2;
+  font-weight: 710;
+}
+.fit p,
+.fit small,
+.log time {
+  color: var(--muted);
+  font-weight: 420;
+  font-size: 0.93em;
+}
+.fit small {
+  font-size: 0.85em;
+}
+.fit .empty,
+.empty {
+  color: #bdb7b2;
+  text-align: center;
+  padding: 2em 0;
+}
+.heading,
+.between,
+.item,
+.duo,
+.linkrow,
+.log,
+.period,
+.water,
+.target-line,
+.controls,
+.repeat button,
+.clock,
+.tools,
+.tools label,
+.tools button,
+.counter > div,
+.record,
+.actions button,
+.hot,
+.orange,
+.headline,
+.options,
+.exercise-name {
+  display: flex;
+  align-items: center;
+}
+.heading,
+.between,
+.linkrow,
+.log,
+.water,
+.counter > div {
+  justify-content: space-between;
+  gap: 0.65em;
+}
+.heading {
+  margin-bottom: 1.25em;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+.heading p {
+  margin-bottom: 0.33em;
+  color: #bdb7b1;
+  font-size: 0.92em;
+}
+.avatar,
+.controls button,
+.arrows button,
+.counter button,
+.finish button,
+.medal,
+.add {
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  background: #262321;
+  flex-shrink: 0;
+}
+.avatar {
+  width: 2.65em;
+  height: 2.65em;
+  font-weight: 650;
+  font-size: 1em;
+}
+.dock {
+  font-size: var(--unit);
+  position: fixed;
+  z-index: 39;
+  bottom: calc(env(safe-area-inset-bottom) + 0.85em);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 2.3em);
+  max-width: 26.7em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45em 0.66em;
+  border-radius: 4em;
+  background: linear-gradient(170deg, #282523f7, #191816f7);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 7px 24px #0008,
+    inset 0 1px #ffffff04;
+  color: var(--muted);
+}
+.dock a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.29em;
+  flex: 1;
+  font-size: 0.82em;
+  font-weight: 520;
+  min-height: 4em;
+  line-height: 1.2;
+}
+.dock a[aria-current],
+.hot,
+.score-ring,
+.duo svg,
+.clock,
+.repeat button,
+.counter button:last-child,
+.tools [aria-pressed='true'],
+.tools label:focus-within,
+.target-line svg,
+.sets svg,
+.record svg,
+.record strong,
+.agenda summary svg,
+.memo svg,
+.medal,
+.add {
+  color: var(--orange);
+}
+.dock a[aria-current] {
+  font-weight: 700;
+}
+.hot {
+  gap: 0.25em;
+  min-height: 2.5em;
+  justify-content: center;
+}
+.orange,
+.fit [aria-pressed='true']:is(.switcher button),
+.week button[aria-current] span,
+.calendar [aria-pressed='true'] span {
+  background: linear-gradient(110deg, #ff741b, #ff6812);
+  color: #100b07;
+  font-weight: 750;
+}
+.orange {
+  border-radius: 1em;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0.76em 1.25em;
+}
+.hero {
+  margin: 0 -0.75em 1em;
+  padding: 1.5em;
+  min-height: 14.4em;
+  display: flex;
+  align-items: center;
+  border-radius: 1.65em;
+  background: linear-gradient(135deg, #272523, #0c0a09 19%, #0e0a07);
+  position: relative;
+  isolation: isolate;
+}
+.hero:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2.85em 0 0;
+  background:
+    linear-gradient(90deg, #0b0909aa, transparent 62%),
+    url('/images/gym-0.webp') no-repeat right top/auto 100%;
+  border-radius: 0 0 1.6em 1.6em;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 20%),
+    linear-gradient(180deg, transparent, black 6%);
+  mask-composite: intersect;
+}
+.hero-copy {
+  width: 63%;
+  padding-top: 1.4em;
+  filter: drop-shadow(0 1px 6px #000);
+}
+.hero-copy p {
+  color: #fff8ef;
+  font-size: 0.98em;
+}
+.hero h2 {
+  font-size: 2.5em;
+  margin: 0.08em 0;
+  font-weight: 780;
+  line-height: 1.1;
+}
+.hero button {
+  border-radius: 3em;
+  margin-top: 0.9em;
+  font-size: 0.95em;
+}
+.hero button svg {
+  flex-shrink: 0;
+}
+.week,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: stretch;
+  margin: 0 -0.7em;
+  text-align: center;
+}
+.week {
+  margin-top: 0.7em;
+  margin-bottom: 1em;
+}
+.week button,
+.calendar button {
+  display: grid;
+  place-items: center;
+  font-weight: 560;
+}
+.week span,
+.calendar span {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.02em;
+  border-radius: 0.87em;
+  margin-top: 0.25em;
+}
+.trained {
+  background: #532b16;
+}
+.duo {
+  border-block: var(--line);
+  padding: 1.04em 0;
+  margin-bottom: 0.4em;
+}
+.duo > a {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  width: 50%;
+  padding-left: 0.15em;
+}
+.duo > a + a,
+.stats > div + div {
+  border-left: var(--line);
+  padding-left: 1.85em;
+}
+.duo b,
+.month-count b {
+  font-weight: 700;
+  font-size: 1.53em;
+  letter-spacing: -0.025em;
+}
+.duo p,
+.month-count p {
+  margin-top: 0.14em;
+  font-size: 0.9em;
+}
+.score-ring {
+  width: 3.1em;
+}
+.between {
+  min-height: 2.55em;
+}
+.between > a {
+  width: 2.65em;
+  margin-right: -0.62em;
+}
+.item,
+.linkrow {
+  width: 100%;
+  min-height: 4.1em;
+  gap: 1em;
+  text-align: left;
+  position: relative;
+}
+.item img {
+  width: 5.42em;
+  height: 3.45em;
+  object-fit: cover;
+  border-radius: 0.65em;
+  flex-shrink: 0;
+}
+.item strong {
+  flex: 1;
+  font-size: 1.2em;
+  font-weight: 660;
+  min-width: 0;
+}
+.item svg {
+  flex-shrink: 0;
+}
+.item[aria-expanded='true'] > svg,
+details[open] > .item > svg:last-child {
+  transform: rotate(90deg);
+}
+.item:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 6.4em;
+  border-bottom: var(--line);
+}
+.linkrow {
+  min-height: 3.4em;
+  border-bottom: var(--line);
+  font-weight: 580;
+}
+.workout + .linkrow {
+  margin-top: 1.1em;
+}
+.switcher {
+  background: #211f1d;
+  border-radius: 2em;
+  padding: 0.18em;
+  display: flex;
+  margin: 0 -0.1em;
+}
+.switcher button {
+  flex: 1;
+  border-radius: 2em;
+  min-height: 2.45em;
+  font-size: 0.97em;
+  font-weight: 520;
+}
+.exercise-name,
+.tools label {
+  position: relative;
+  gap: 0.56em;
+}
+.exercise-name {
+  font-weight: 660;
+  font-size: 1.29em;
+  min-height: 2.86em;
+}
+.exercise-name select,
+.tools select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+.headline {
+  gap: 1.4em;
+  margin-bottom: 0.2em;
+  flex-wrap: wrap;
+}
+.headline b,
+.kcal b {
+  font-size: 3.15em;
+  font-weight: 740;
+}
+.headline strong {
+  font-size: 1.41em;
+  font-weight: 670;
+  min-height: 0;
+}
+.chart {
+  color: var(--orange);
+  width: 100%;
+  margin: 1.1em auto 0.72em;
+}
+.chart text {
+  font-size: 13px;
+  fill: var(--muted);
+}
+.stats {
+  padding: 0.71em 0.18em;
+}
+.stats > div {
+  width: 50%;
+}
+.stats b {
+  font-size: 1.6em;
+}
+.stats > div + div {
+  padding-left: 2.25em;
+}
+.log {
+  padding: 0.58em 0.1em;
+  border-bottom: var(--line);
+  min-height: 2.3em;
+  font-size: 0.96em;
+}
+.log > span:last-child {
+  text-align: right;
+}
+.log button {
+  min-width: 2.4em;
+  min-height: 2.4em;
+  display: grid;
+  place-items: center;
+}
+.period {
+  justify-content: center;
+  gap: 0.66em;
+  font-size: 1.25em;
+  font-weight: 640;
+}
+.period button {
+  min-width: 2em;
+  min-height: 2em;
+  display: grid;
+  place-items: center;
+}
+.period svg {
+  width: 1em;
+}
+.diet .heading {
+  margin-bottom: 0.23em;
+}
+.kcal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 13.45em;
+  height: 13.45em;
+  margin: 0.26em auto 0.63em;
+}
+.kcal span {
+  color: var(--muted);
+  margin-top: 0.32em;
+}
+.kcal svg {
+  position: absolute;
+  inset: 0;
+  color: var(--orange);
+}
+.macro {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 27% 1fr 16%;
+  gap: 2%;
+  font-size: 0.91em;
+  min-height: 1.82em;
+}
+.macro div,
+.macro i {
+  background: #302e2c;
+  height: 0.54em;
+  border-radius: 0.33em;
+  display: block;
+}
+.macro span:last-child {
+  text-align: right;
+}
+.water {
+  border-block: var(--line);
+  padding: 0.64em 0;
+  margin: 0.48em 0 0.72em;
+}
+.water button {
+  display: flex;
+  align-items: center;
+  gap: 0.49em;
+  font-weight: 650;
+  min-height: 2.2em;
+}
+.water button:last-child {
+  padding: 0 0.88em;
+  background: #211f1d;
+  border-radius: 2em;
+  font-size: 0.89em;
+}
+.water span {
+  font-size: 0.91em;
+  flex: 1;
+  text-align: center;
+  margin-right: 2em;
+}
+.options {
+  padding: 0.6em 0;
+  font-size: 0.94em;
+}
+.meal .item {
+  min-height: 3.92em;
+  gap: 0.3em;
+}
+.meal .item:after {
+  left: 5.25em;
+}
+.meal button:first-child {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  text-align: left;
+  gap: 1.03em;
+}
+.meal strong {
+  font-size: 1.06em;
+}
+.meal p {
+  font-size: 0.86em;
+  margin-top: 0.12em;
+}
+.meal img {
+  width: 4.24em;
+  height: 3.63em;
+  border-radius: 50%;
+  object-fit: fill;
+}
+.add {
+  width: 2.1em;
+  height: 2.1em;
+  border: 2px solid #393531;
+  background: none;
+}
+.agenda .switcher {
+  margin: 0 1.96em;
+}
+.agenda .period {
+  justify-content: space-between;
+  margin: 0.6em -0.44em 0.46em;
+  text-transform: capitalize;
+}
+.calendar small {
+  padding: 0.38em;
+}
+.calendar button {
+  min-height: 2.35em;
+}
+.calendar span {
+  width: 2.18em;
+  height: 2.18em;
+  border-radius: 50%;
+  margin: 0;
+}
+.month-count {
+  border-block: var(--line);
+  padding: 1.12em 0.16em;
+  margin: 0.96em 0 0.8em;
+}
+.year {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+.year button {
+  background: #201d1b;
+  border-radius: 0.9em;
+  padding: 0.9em;
+  text-transform: capitalize;
+}
+.year b {
+  display: block;
+  color: var(--orange);
+  font-size: 1.4em;
+}
+.bars {
+  width: 49%;
+  height: 3em;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.23em;
+}
+.bars i {
+  width: 0.64em;
+  background: var(--orange);
+  border-radius: 0.11em;
+}
+.agenda summary {
+  padding: 0.8em 0.35em;
+  gap: 2em;
+}
+.agenda summary:after {
+  left: 4em;
+}
+.agenda summary strong {
+  font-size: 1.04em;
+}
+.agenda summary p {
+  font-size: 0.88em;
+  margin-top: 0.2em;
+}
+.agenda summary small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.session,
+.result {
+  padding: calc(1.1em + env(safe-area-inset-top)) 1.28em
+    calc(2.5em + env(safe-area-inset-bottom));
+}
+.controls {
+  gap: 0.9em;
+  padding: 0 0.25em;
+}
+.controls button,
+.arrows button,
+.finish button {
+  width: 2.5em;
+  height: 2.5em;
+  background: #24211fef;
+}
+.controls button:last-child {
+  border: 1px solid #79736f;
+  width: auto;
+  padding: 0 1.25em;
+  border-radius: 2em;
+}
+.controls svg,
+.arrows svg,
+.tools svg,
+.memo svg,
+.repeat svg {
+  width: 1.18em;
+  height: 1.18em;
+  stroke-width: 1.75;
+}
+.fit .clock {
+  font-weight: 670;
+  color: var(--orange);
+  margin-right: auto;
+  font-size: 1.32em;
+  gap: 0.43em;
+  font-variant-numeric: tabular-nums;
+}
+.clock i {
+  display: block;
+  border-radius: 100%;
+  width: 0.5em;
+  height: 0.5em;
+  background: currentColor;
+}
+.steps {
+  display: flex;
+  gap: 0.31em;
+  margin: 0.36em 0.25em;
+}
+.steps button {
+  height: 2.05em;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.steps button:before {
+  content: '';
+  width: 100%;
+  height: 0.42em;
+  background: #423e3b;
+  border-radius: 2em;
+}
+.steps [aria-pressed='true']:before {
+  background: var(--orange);
+}
+.exercise-hero,
+.finish {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  background-size: cover;
+  background-position: 50% 25%;
+  border-radius: 1.25em;
+  min-height: 12.65em;
+  padding: 1.5em 1em;
+  margin: 0 -0.25em;
+}
+.exercise-hero > div:first-child {
+  width: 59%;
+  text-shadow: 0 2px 8px black;
+}
+.exercise-hero h1 {
+  font-size: 2.08em;
+  line-height: 1.01;
+  margin: 0.25em 0 0.1em;
+  text-wrap: pretty;
+}
+.exercise-hero p:last-child {
+  font-size: 1.08em;
+}
+.arrows {
+  display: flex;
+  gap: 0.64em;
+  position: absolute;
+  bottom: 0.8em;
+  right: 0.7em;
+}
+.arrows button {
+  border: 1px solid #55504b;
+  background: #211f1de6;
+}
+.arrows button:disabled {
+  opacity: 0.74;
+}
+.target-line {
+  font-weight: 680;
+  justify-content: space-around;
+  min-height: 3.35em;
+  gap: 0.45em;
+}
+.target-line div {
+  display: flex;
+  align-items: center;
+  font-size: 1.12em;
+  gap: 0.63em;
+}
+.target-line div + div {
+  border-left: var(--line);
+  padding-left: 1.25em;
+  flex-shrink: 0;
+}
+.target-line svg {
+  width: 1.3em;
+  flex-shrink: 0;
+}
+.memo {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #393531;
+  border-radius: 0.79em;
+  background: #1c1a19;
+  padding: 0.5em 1em;
+  color: #cec9c3;
+  font-style: italic;
+}
+.memo svg {
+  flex-shrink: 0;
+}
+.sets {
+  margin: 0.22em 0.24em 0.84em;
+}
+.sets > div,
+.sets > button {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 17% 25% 27% 21% 10%;
+  border-bottom: var(--line);
+  width: 100%;
+  height: 2.52em;
+  font-size: 1.06em;
+  font-weight: 580;
+}
+.sets > div {
+  color: #c8c2bc;
+  font-size: 0.93em;
+  font-weight: 440;
+}
+.sets svg {
+  width: 1.32em;
+}
+.repeat {
+  margin-bottom: 0.82em;
+  padding: 0 0.3em;
+}
+.repeat h2 {
+  font-size: 1.23em;
+}
+.repeat button {
+  gap: 0.64em;
+  font-weight: 680;
+  border-left: var(--line);
+  padding-left: 1em;
+  min-height: 1.8em;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65em;
+}
+.counter,
+.tools button,
+.tools label {
+  background: linear-gradient(120deg, #191817, #211f1d);
+  border: var(--line);
+  border-radius: 1em;
+}
+.counter {
+  padding: 0.61em 0.9em 0.77em;
+  text-align: center;
+}
+.counter p {
+  margin-bottom: 0.47em;
+}
+.counter > div {
+  gap: 0.07em;
+}
+.counter button {
+  width: 2.36em;
+  height: 2.36em;
+  background: #2c2927;
+}
+.counter button svg {
+  width: 1.32em;
+}
+.counter input {
+  color: var(--white);
+  font-size: 2.32em;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  line-height: 1;
+  font-weight: 810;
+  letter-spacing: -0.046em;
+}
+.counter input::placeholder {
+  color: var(--white);
+  opacity: 1;
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1.43fr 0.96fr 1fr 0.6fr;
+  gap: 0.67em;
+  margin: 1em 0;
+}
+.tools button,
+.tools label {
+  gap: 0.56em;
+  border-radius: 0.69em;
+  justify-content: center;
+  height: 2.7em;
+  font-size: 0.94em;
+}
+.register,
+.actions button {
+  width: 100%;
+  height: 2.86em;
+  font-size: 1.29em;
+  gap: 0.43em;
+  border-radius: 0.93em;
+}
+.register svg,
+.actions svg {
+  stroke-width: 2.6;
+  width: 1.26em;
+}
+.advice {
+  margin: 1.8em 0 6em;
+  color: #cfc8c2;
+}
+.advice p,
+.advice button {
+  padding: 0.5em 0;
+}
+.advice button {
+  color: var(--orange);
+}
+.editor,
+.personal {
+  display: grid;
+  gap: 0.8em;
+  padding: 1em;
+}
+.personal {
+  padding: 0.75em 0;
+}
+.editor input,
+.editor textarea,
+.editor select,
+.personal input,
+.personal select,
+.set-note {
+  display: block;
+  width: 100%;
+  background: #292624;
+  color: var(--white);
+  border-radius: 0.66em;
+  padding: 0.72em;
+  margin: 0.3em 0;
+  font-size: 16px;
+}
+.editor button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.8em;
+}
+.result {
+  padding-bottom: calc(6.5em + env(safe-area-inset-bottom));
+}
+.finish {
+  background:
+    linear-gradient(0deg, #0e0d0c, transparent 14%),
+    linear-gradient(90deg, #0e0d0c 1%, #0e0d0c85 39%, transparent 67%),
+    url('/images/gym-0.webp') center/cover;
+  min-height: 17em;
+  margin: -1.1em -1.28em 0;
+  border-radius: 0;
+  padding: 2.6em 1.8em 0;
+}
+.finish button {
+  position: absolute;
+  top: 1.52em;
+  right: 1.65em;
+  width: 2.82em;
+  height: 2.82em;
+}
+.finish h1 {
+  margin: 0.22em 0 0.12em;
+  font-size: 2.34em;
+  line-height: 0.99;
+}
+.finish p {
+  width: 61%;
+}
+.medal {
+  width: 3.1em;
+  height: 3.1em;
+  background: #321e11bf;
+  border: 1px solid #6d3c1c;
+}
+.medal svg {
+  width: 1.7em;
+  height: 1.7em;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 1.24em;
+  text-align: center;
+  margin: 0.35em -0.76em 0;
+  padding: 0.45em 0 1.25em;
+}
+.totals > div:not(:nth-child(3n + 1)) {
+  border-left: var(--line);
+}
+.totals b,
+.record strong {
+  font-size: 1.35em;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.totals p,
+.record p {
+  font-size: 0.88em;
+}
+.totals svg {
+  width: 1.52em;
+  height: 1.52em;
+  margin: 0 auto 0.19em;
+  stroke-width: 1.58;
+}
+.record {
+  gap: 0.82em;
+  padding: 0.91em 0.35em;
+  border-block: var(--line);
+}
+.record svg {
+  width: 2.32em;
+  height: 2.32em;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+.record h2 {
+  font-size: 1.17em;
+}
+.record strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.result .between {
+  margin-top: 0.35em;
+}
+.result .item {
+  min-height: 3.4em;
+  gap: 0.8em;
+}
+.result .item img {
+  width: 4.42em;
+  height: 2.8em;
+  object-position: 70% center;
+}
+.result .item:after {
+  left: 5em;
+}
+.result .item strong {
+  font-size: 1.04em;
+}
+.result .item small {
+  white-space: nowrap;
+}
+.actions {
+  position: fixed;
+  width: calc(100% - 2.56em);
+  max-width: 26.44em;
+  bottom: calc(1.36em + env(safe-area-inset-bottom));
+  padding-top: 0.78em;
+  background: linear-gradient(transparent, #0e0d0c 31%);
+  box-shadow: 0 3em #0e0d0c;
+}
+.actions button {
+  justify-content: center;
+  font-weight: 720;
+}
+.actions button:first-child {
+  background: #24211f;
+}
+@media (max-width: 370px) {
+  .fit:not(.session, .result) {
+    padding-inline: 1.45em;
+  }
+  .hero-copy {
+    width: 65%;
+  }
+  .counter {
+    padding-inline: 0.47em;
+  }
+  .controls {
+    gap: 0.58em;
+  }
+  .tools {
+    gap: 0.36em;
+  }
+  .totals b {
+    font-size: 1.22em;
+  }
+  .target-line div {
+    font-size: 1em;
+  }
+  .target-line div + div {
+    padding-left: 0.72em;
+  }
+  .repeat {
+    font-size: 0.94em;
+  }
+  .water span {
+    margin-right: 0;
+  }
+  .duo > a + a {
+    padding-left: 0.85em;
+  }
+  .session,
+  .result {
+    font-size: 12.8px;
+  }
+  .duo svg {
+    max-width: 2.6em;
+  }
+  .controls button:last-child {
+    padding: 0 0.9em;
+  }
+}
+@media (min-width: 620px) {
+  .fit {
+    border-inline: 1px solid #262321;
+  }
+  body:has(.fit) {
+    background: #080706;
+  }
+  #root:has(.fit) {
+    background: transparent;
+  }
+  .fit {
+    background: #0e0d0c;
+  }
+}
+body:has(.dock)::after {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  z-index: 38;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 495px);
+  height: calc(6em + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #0e0d0c 36%);
+}
+body:has(.fit) {
+  scroll-padding-bottom: 120px;
+}
+.fit button,
+.fit a {
+  scroll-margin-block: 5em;
+}
+.heading h1 {
+  letter-spacing: -0.035em;
+}
+.hero-copy p {
+  font-weight: 460;
+}
+.hero:after {
+  position: absolute;
+  content: '';
+  inset: 0 0 auto auto;
+  width: 27%;
+  height: 24%;
+  transform: translateY(-99%);
+  background: linear-gradient(90deg, transparent, #0e0d0c);
+  z-index: -1;
+}
+.session .advice {
+  margin-top: 3.1em;
+}
+.session .exercise-hero h1 {
+  font-size: 2.04em;
+}
+@media (min-height: 760px) {
+  .fit:not(.result, .session) {
+    padding-top: calc(1.62em + env(safe-area-inset-top));
+  }
+  .session {
+    padding-top: calc(1.5em + env(safe-area-inset-top));
+  }
+  .week {
+    margin-bottom: 1.2em;
+  }
+  .result .totals {
+    margin-top: 0.75em;
+  }
+}
+@media (max-width: 360px) {
+  .target-line {
+    font-size: 0.95em;
+  }
+  .tools label {
+    gap: 0.3em;
+  }
+  .controls {
+    gap: 0.4em;
+  }
+  .counter button {
+    width: 2.2em;
+    height: 2.2em;
+  }
+  .clock {
+    gap: 0.22em;
+  }
+  .result .item {
+    gap: 0.5em;
+  }
+  .record {
+    gap: 0.5em;
+  }
+  .record strong {
+    font-size: 1.15em;
+  }
+  .fit .exercise-hero h1 {
+    font-size: 1.82em;
+  }
+}

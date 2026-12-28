@@ -1,10 +1,13 @@
+import { exportBackup } from './backup';
+import { streak as computeStreak } from './dates';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './db';
-import { SubScreen, Card, SectionTitle, Button, Input } from './ui';
+import { db, saveProfile, type Profile } from './db';
+import { SubScreen, Card, SectionTitle, Button } from './ui';
 import {
+  calculateSomatotype,
   calculateISR,
   getStrengthPercentile,
   calculateWaterTarget,
@@ -12,10 +15,7 @@ import {
   calculateBMR,
   calculateTDEE,
 } from './sportsScience';
-import {
-  analyzeExerciseProgress,
-  estimate1RMPrecise,
-} from './trainingScience';
+import { estimate1RMPrecise } from './trainingScience';
 
 interface Props {
   bottomNav?: ReactNode;
@@ -26,7 +26,6 @@ export default function ProfileView({ onBack, bottomNav }: Props) {
   const [tab, setTab] = useState<'perfil' | 'corporal' | 'config'>('perfil');
 
   const profile = useLiveQuery(() => db.profile.toCollection().first(), []);
-  const workouts = useLiveQuery(() => db.workouts.toArray(), []);
   const sessions = useLiveQuery(async () => {
     const all = await db.sessions
       .filter((s) => s.finishedAt !== undefined)
@@ -38,11 +37,9 @@ export default function ProfileView({ onBack, bottomNav }: Props) {
 
   // ══════════════ STATS GERAIS ══════════════
 
-  const now = Date.now();
   const streak = sessions ? computeStreak(sessions.map((s) => s.startedAt)) : 0;
   const totalSessions = sessions?.length ?? 0;
-  const totalVolume =
-    sets?.reduce((a, s) => a + s.reps * s.weight, 0) ?? 0;
+  const totalVolume = sets?.reduce((a, s) => a + s.reps * s.weight, 0) ?? 0;
   const totalMinutes =
     sessions?.reduce(
       (a, s) =>
@@ -87,9 +84,7 @@ export default function ProfileView({ onBack, bottomNav }: Props) {
     const results: ReturnType<typeof getStrengthPercentile>[] = [];
 
     for (const keyword of TOP_EXERCISES) {
-      const ex = exercises.find((e) =>
-        e.name.toLowerCase().includes(keyword)
-      );
+      const ex = exercises.find((e) => e.name.toLowerCase().includes(keyword));
       if (!ex) continue;
 
       const exSets = sets.filter((s) => s.exerciseId === ex.id);
@@ -145,8 +140,8 @@ export default function ProfileView({ onBack, bottomNav }: Props) {
             {t === 'perfil'
               ? 'Perfil'
               : t === 'corporal'
-              ? 'Corporal'
-              : 'Config'}
+                ? 'Corporal'
+                : 'Config'}
           </button>
         ))}
       </div>
@@ -383,57 +378,22 @@ export default function ProfileView({ onBack, bottomNav }: Props) {
         <div className="space-y-5">
           <Card>
             <SectionTitle>Dados pessoais</SectionTitle>
-            <div className="space-y-3 mt-3">
-              <ProfileField
-                label="Nome"
-                value={profile?.name ?? ''}
-                onSave={(v) =>
-                  db.profile.toCollection().modify({ name: v })
-                }
-              />
-              <ProfileField
-                label="Peso (kg)"
-                type="decimal"
-                value={String(profile?.weightKg ?? '')}
-                onSave={(v) =>
-                  db.profile
-                    .toCollection()
-                    .modify({ weightKg: parseFloat(v) || 0 })
-                }
-              />
-              <ProfileField
-                label="Altura (cm)"
-                type="numeric"
-                value={String(profile?.heightCm ?? '')}
-                onSave={(v) =>
-                  db.profile
-                    .toCollection()
-                    .modify({ heightCm: parseInt(v) || 0 })
-                }
-              />
-              <ProfileField
-                label="Idade"
-                type="numeric"
-                value={String(profile?.age ?? '')}
-                onSave={(v) =>
-                  db.profile
-                    .toCollection()
-                    .modify({ age: parseInt(v) || 0 })
-                }
-              />
-              <ProfileField
-                label="Descanso padrão (s)"
-                type="numeric"
-                value={String(profile?.restSeconds ?? 90)}
-                onSave={(v) =>
-                  db.profile
-                    .toCollection()
-                    .modify({ restSeconds: parseInt(v) || 90 })
-                }
-              />
-            </div>
+            <PersonalForm key={profile?.id ?? 'new'} profile={profile} />
           </Card>
 
+          <Card>
+            <SectionTitle>Backup local</SectionTitle>
+            <button
+              className="orange mt-3"
+              onClick={() =>
+                exportBackup().catch(() =>
+                  alert('Não foi possível exportar o backup.')
+                )
+              }
+            >
+              Exportar meus dados
+            </button>
+          </Card>
           <Card>
             <SectionTitle>Sobre</SectionTitle>
             <div className="space-y-2 mt-3 text-xs text-text-3">
@@ -511,71 +471,72 @@ function DailyTarget({
   );
 }
 
-function ProfileField({
-  label,
-  value,
-  onSave,
-  type = 'text',
-}: {
-  label: string;
-  value: string;
-  onSave: (v: string) => void;
-  type?: string;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-
+function PersonalForm({ profile: p }: { profile?: Profile }) {
+  const [status, set] = useState('');
   return (
-    <div>
-      <label className="text-[11px] text-text-3 uppercase tracking-wider font-semibold">
-        {label}
+    <form
+      className="personal"
+      onChange={() => set('')}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const f = new FormData(event.currentTarget);
+        const name = String(f.get('name')).trim();
+        if (!name) return set('Informe um nome.');
+        try {
+          await saveProfile({
+            name,
+            age: Number(f.get('age')),
+            sex: f.get('sex') === 'F' ? 'F' : 'M',
+            heightCm: Number(f.get('heightCm')),
+            restSeconds: Number(f.get('restSeconds')),
+            weightKg: Number(f.get('weightKg')),
+          });
+          set('Perfil salvo.');
+        } catch {
+          set('Não foi possível salvar o perfil.');
+        }
+      }}
+    >
+      <label>
+        Nome
+        <input required name="name" defaultValue={p?.name} />
       </label>
-      {editing ? (
-        <div className="flex gap-2 mt-1">
-          <Input
-            value={draft}
-            onChange={setDraft}
-            type={type}
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                onSave(draft);
-                setEditing(false);
-              }
-              if (e.key === 'Escape') {
-                setDraft(value);
-                setEditing(false);
-              }
-            }}
+      <label>
+        Sexo
+        <select name="sex" required defaultValue={p?.sex ?? ''}>
+          <option disabled value="">
+            Selecionar
+          </option>
+          <option value="M">Masculino</option>
+          <option value="F">Feminino</option>
+        </select>
+      </label>
+      {(
+        [
+          ['weightKg', 'Peso (kg)'],
+          ['heightCm', 'Altura (cm)'],
+          ['age', 'Idade'],
+          ['restSeconds', 'Descanso padrão (s)'],
+        ] as const
+      ).map(([k, label]) => (
+        <label key={k}>
+          {label}
+          <input
+            required
+            type="number"
+            inputMode={k === 'weightKg' ? 'decimal' : 'numeric'}
+            step={k === 'weightKg' || k === 'heightCm' ? 0.01 : 1}
+            min={k === 'restSeconds' ? 0 : 1}
+            name={k}
+            defaultValue={p?.[k] ?? (k === 'restSeconds' ? 90 : undefined)}
           />
-          <Button
-            onClick={() => {
-              onSave(draft);
-              setEditing(false);
-            }}
-            className="flex-shrink-0"
-          >
-            ✓
-          </Button>
-        </div>
-      ) : (
-        <button
-          onClick={() => {
-            setDraft(value);
-            setEditing(true);
-          }}
-          className="w-full mt-1 text-left bg-bg-2 border border-white/[0.04] rounded-xl px-3 py-2.5 hover:bg-bg-3 active:scale-[0.99] transition-all"
-        >
-          <span className="text-sm text-text-1">
-            {value || '—'}
-          </span>
-          <span className="text-text-3 text-xs float-right">✎</span>
-        </button>
-      )}
-    </div>
+        </label>
+      ))}
+      <button className="orange">Salvar perfil</button>
+      <p role="status">{status}</p>
+    </form>
   );
 }
-
 /* ══════════════ MEDIDAS CORPORAIS ══════════════ */
 
 function BodyMeasurements() {
@@ -784,7 +745,6 @@ function SomatotypeCard() {
   );
 
   async function calculate() {
-    const { calculateSomatotype } = await import('./sportsScience');
     const result = calculateSomatotype(answers as any);
     await db.somatotypes.add({
       date: Date.now(),
@@ -796,7 +756,12 @@ function SomatotypeCard() {
   }
 
   const questions = [
-    { key: 'bodyBuild', label: 'Estrutura corporal', min: 'Magra', max: 'Robusta' },
+    {
+      key: 'bodyBuild',
+      label: 'Estrutura corporal',
+      min: 'Magra',
+      max: 'Robusta',
+    },
     { key: 'muscle', label: 'Massa muscular', min: 'Pouca', max: 'Muita' },
     { key: 'fat', label: 'Gordura corporal', min: 'Pouca', max: 'Muita' },
     { key: 'shoulders', label: 'Ombros', min: 'Estreitos', max: 'Largos' },
@@ -805,7 +770,12 @@ function SomatotypeCard() {
     { key: 'diet', label: 'Apetite', min: 'Como pouco', max: 'Como muito' },
     { key: 'metabolism', label: 'Metabolismo', min: 'Rápido', max: 'Lento' },
     { key: 'strength', label: 'Força natural', min: 'Fraca', max: 'Forte' },
-    { key: 'activity', label: 'Nível de atividade', min: 'Ativo', max: 'Sedentário' },
+    {
+      key: 'activity',
+      label: 'Nível de atividade',
+      min: 'Ativo',
+      max: 'Sedentário',
+    },
   ];
 
   return (
@@ -894,26 +864,3 @@ function SomatotypeCard() {
 }
 
 /* ══════════════ HELPERS ══════════════ */
-
-function computeStreak(timestamps: number[]) {
-  const days = new Set(
-    timestamps.map((t) => new Date(t).toISOString().slice(0, 10))
-  );
-  if (days.size === 0) return 0;
-
-  let streak = 0;
-  const cursor = new Date();
-  while (true) {
-    const key = cursor.toISOString().slice(0, 10);
-    if (days.has(key)) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    } else if (streak === 0 && key === new Date().toISOString().slice(0, 10)) {
-      cursor.setDate(cursor.getDate() - 1);
-      continue;
-    } else {
-      break;
-    }
-  }
-  return streak;
-}
