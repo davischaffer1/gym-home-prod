@@ -1,3 +1,4 @@
+import {localDay} from './dates'
 /* ══════════════════════════════════════════════════════════
    SPORTS SCIENCE — fórmulas com base científica
    ══════════════════════════════════════════════════════════ */
@@ -368,7 +369,7 @@ export interface StrengthIndex {
     const days: number[] = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-      const key = d.toISOString().slice(0, 10);
+      const key = localDay(d);
       const load = recent.find((x) => x.date === key)?.load ?? 0;
       days.push(load);
     }

@@ -27,6 +27,7 @@ export function useSwipe({
       // Ignora se o toque começou em input, textarea ou select
       const target = e.target as HTMLElement;
       if (
+        target.closest('[role=dialog]') ||
         target.closest('input') ||
         target.closest('textarea') ||
         target.closest('select') ||

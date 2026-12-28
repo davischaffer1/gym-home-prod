@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Meu Treino',
         short_name: 'Treino',
         description: 'App pessoal de treino — offline e sem delay',
-        theme_color: '#0a0a0c',
-        background_color: '#0a0a0c',
+        theme_color: '#0e0d0c',
+        background_color: '#0e0d0c',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -33,8 +33,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff2}'],
         cleanupOutdatedCaches: true,
+        importScripts: ['/sw-notifications.js'],
         clientsClaim: true,
         skipWaiting: true,
         // 👇 não deixa o workbox controlar o sw-notifications.js

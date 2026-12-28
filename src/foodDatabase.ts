@@ -1,4 +1,4 @@
-import type { Food } from './db';
+import type { Food, db as gym } from './db';
 
 /**
  * Base de alimentos brasileiros (TACO + complementos).
@@ -115,20 +115,22 @@ export const FOOD_DATABASE: Omit<Food, 'id' | 'createdAt'>[] = [
  * Popula a tabela `foods` com a base TACO.
  * Só roda se a tabela estiver vazia.
  */
-export async function seedFoodDatabase(db: any) {
-  const count = await db.foods.count();
-  if (count > 0) return { seeded: false, count };
+export async function seedFoodDatabase(db: typeof gym) {
+  return db.transaction('rw', db.foods, async () => {
+    const count = await db.foods.count();
+    if (count > 0) return { seeded: false, count };
 
-  const now = Date.now();
-  const foods = FOOD_DATABASE.map((f) => ({
-    ...f,
-    isCustom: false,
-    isFavorite: false,
-    createdAt: now,
-  }));
+    const now = Date.now();
+    const foods = FOOD_DATABASE.map((f) => ({
+      ...f,
+      isCustom: false,
+      isFavorite: false,
+      createdAt: now,
+    }));
 
-  await db.foods.bulkAdd(foods);
-  return { seeded: true, count: foods.length };
+    await db.foods.bulkAdd(foods);
+    return { seeded: true, count: foods.length };
+  })
 }
 
 /* ────────── Categorias ────────── */

@@ -24,7 +24,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
   async function getReg(): Promise<ServiceWorkerRegistration | null> {
     if (!('serviceWorker' in navigator)) return null;
     try {
-      return await navigator.serviceWorker.ready;
+      return (await navigator.serviceWorker.getRegistration()) ?? null;
     } catch {
       return null;
     }

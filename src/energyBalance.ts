@@ -1,6 +1,7 @@
+import {localDay} from './dates'
 import { db } from './db';
 import { calculateBMR, calculateTDEE } from './sportsScience';
-import { getDaySummary, todayKey } from './nutrition';
+import { getDaySummary } from './nutrition';
 
 /* ══════════════════════════════════════════════════════════
    BALANÇO ENERGÉTICO
@@ -155,7 +156,6 @@ export async function getSessionEnergy(
     .filter((s) => s.finishedAt !== undefined)
     .toArray();
   const sets = await db.sets.toArray();
-  const exercises = await db.exercises.toArray();
 
   const byDate = new Map<string, SessionEnergy[]>();
 
@@ -180,7 +180,7 @@ export async function getSessionEnergy(
     const kcalWorkout = calculateWorkoutKcal(durationMin, weightKg, met);
     const kcalEpoc = Math.round(kcalWorkout * EPOC_FACTOR);
 
-    const date = new Date(session.startedAt).toISOString().slice(0, 10);
+    const date = localDay(new Date(session.startedAt));
 
     if (!byDate.has(date)) byDate.set(date, []);
     byDate.get(date)!.push({

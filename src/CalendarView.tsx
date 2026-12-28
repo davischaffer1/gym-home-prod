@@ -1,259 +1,177 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { ChevronLeft, ChevronRight, Dumbbell, Footprints } from 'lucide-react';
 import { db } from './db';
-import { useMemo, useState } from 'react';
-import { SubScreen } from './ui';
-import { Icon } from './Icon';
-
-interface Props {
-  bottomNav?: ReactNode;
-  onBack: () => void;
-}
-
-const MONTH_NAMES = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
-];
-
-const WEEKDAY_INITIALS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-
-export default function CalendarView({ onBack, bottomNav }: Props) {
-  const [year, setYear] = useState(new Date().getFullYear());
-
-  const sessions = useLiveQuery(
-    () => db.sessions.filter((s) => s.finishedAt !== undefined).toArray(),
-    []
+import { dayMonth, localDay } from './dates';
+import { groups, group, Heading, minutes, Tabs, fmt } from './Design';
+export default function CalendarView({
+  initial,
+  nav,
+}: {
+  initial?: string;
+  nav: ReactNode;
+}) {
+  const [date, select] = useState(() =>
+    initial ? new Date(initial + 'T12:00:00') : new Date()
   );
-
+  const [year, setYear] = useState(0);
+  const y = date.getFullYear(),
+    m = date.getMonth();
+  const first = new Date(y, m, 1).getDay(),
+    length = new Date(y, m + 1, 0).getDate();
+  const sessions =
+    useLiveQuery(
+      () =>
+        db.sessions
+          .orderBy('startedAt')
+          .filter((s) => !!s.finishedAt)
+          .toArray(),
+      []
+    ) ?? [];
   const workouts = useLiveQuery(() => db.workouts.toArray(), []);
-
-  // Agrupa sessões por dia (usando data LOCAL)
-  const sessionsByDay = useMemo(() => {
-    const map = new Map<string, NonNullable<typeof sessions>>();
-    if (!sessions) return map;
-    for (const s of sessions) {
-      const d = new Date(s.startedAt);
-      if (d.getFullYear() !== year) continue;
-      const key = toLocalDateKey(d);
-      const list = map.get(key);
-      if (list) list.push(s);
-      else map.set(key, [s]);
-    }
-    return map;
-  }, [sessions, year]);
-
-  const totalThisYear = sessionsByDay.size;
-
-  const maxInDay = Math.max(
-    1,
-    ...Array.from(sessionsByDay.values()).map((arr) => arr.length)
+  const exs = useLiveQuery(() => db.exercises.toArray(), []);
+  const sets = useLiveQuery(() => db.sets.toArray(), []);
+  const annual = sessions.filter(
+    (s) => new Date(s.startedAt).getFullYear() === y
   );
-
-  function colorFor(count: number) {
-    if (count === 0) return 'bg-bg-2';
-    const intensity = count / maxInDay;
-    if (intensity <= 0.33) return 'bg-accent/25';
-    if (intensity <= 0.66) return 'bg-accent/60';
-    return 'bg-accent';
+  const month = (i: number) =>
+    annual.filter((s) => new Date(s.startedAt).getMonth() === i);
+  const monthly = month(m);
+  const days = monthly.map((s) => new Date(s.startedAt).getDate());
+  const daily = monthly.filter(
+    (s) => localDay(new Date(s.startedAt)) === localDay(date)
+  );
+  const counts = Array.from({ length: year ? 12 : 8 }, (_, i) =>
+    year
+      ? month(i).length
+      : days.filter((n) => Math.floor(((n - 1) * 8) / length) === i).length
+  );
+  const total = year ? annual.length : monthly.length;
+  function go(delta: number) {
+    select(new Date(y + (year ? delta : 0), m + (year ? 0 : delta), 1));
   }
-
-  function tooltipFor(dateKey: string) {
-    const list = sessionsByDay.get(dateKey) ?? [];
-    if (list.length === 0) return `${dateKey}: sem treino`;
-    return list
-      .map((s) => {
-        const w = workouts?.find((x) => x.id === s.workoutId);
-        return `💪 ${w?.name ?? 'Treino'}`;
-      })
-      .join('\n');
-  }
-
-  const today = new Date();
-  const todayKey = toLocalDateKey(today);
-
+  const label = year
+    ? String(y)
+    : date
+        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+        .replace(' de ', ' ');
   return (
-    <SubScreen title="Calendário" onBack={onBack} bottomNav={bottomNav}>
-      <div className="space-y-4">
-        {/* Navegação por ano */}
-        <div className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-bg-1 p-3">
-          <button
-            onClick={() => setYear((y) => y - 1)}
-            aria-label="Ano anterior"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-text-1 active:scale-95"
-          >
-            <span className="rotate-180">
-              <Icon name="chevron-right" size={18} />
-            </span>
-          </button>
-
-          <div className="text-center">
-            <div className="font-display text-lg font-bold text-text-0">
-              {year}
-            </div>
-            <div className="font-mono-ui text-[11px] uppercase tracking-wider text-text-3">
-              {totalThisYear === 0
-                ? 'nenhum treino'
-                : `${totalThisYear} ${totalThisYear === 1 ? 'dia treinado' : 'dias treinados'}`}
-            </div>
-          </div>
-
-          <button
-            onClick={() => setYear((y) => y + 1)}
-            disabled={year >= today.getFullYear()}
-            aria-label="Próximo ano"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-text-1 active:scale-95 disabled:opacity-30"
-          >
-            <Icon name="chevron-right" size={18} />
-          </button>
+    <main className="fit agenda">
+      <Heading title="Agenda" />
+      <Tabs labels={['Mês', 'Ano']} active={year} onChange={setYear} />
+      <div className="period">
+        <button aria-label="Anterior" onClick={() => go(-1)}>
+          <ChevronLeft />
+        </button>
+        <button onClick={() => select(new Date())}>
+          {label[0].toUpperCase() + label.slice(1)}
+        </button>
+        <button aria-label="Próximo" onClick={() => go(1)}>
+          <ChevronRight />
+        </button>
+      </div>
+      {year ? (
+        <div className="year">
+          {counts.map((n, i) => (
+            <button
+              key={i}
+              onClick={() => {
+                select(new Date(y, i, 1));
+                setYear(0);
+              }}
+            >
+              {new Date(y, i, 1).toLocaleDateString('pt-BR', {
+                month: 'short',
+              })}
+              <b>{n}</b>
+            </button>
+          ))}
         </div>
-
-        {/* 12 meses em grade — cabe em 390px sem rolagem horizontal */}
-        <div className="grid grid-cols-2 gap-3">
-          {MONTH_NAMES.map((name, month) => (
-            <MonthBlock
-              key={name}
-              year={year}
-              month={month}
-              name={name}
-              sessionsByDay={sessionsByDay}
-              colorFor={colorFor}
-              tooltipFor={tooltipFor}
-              todayKey={todayKey}
+      ) : (
+        <div className="calendar">
+          {'DSTQQSS'.split('').map((d, i) => (
+            <small key={i}>{d}</small>
+          ))}
+          {Array.from({ length }, (_, i) => i + 1).map((n) => (
+            <button
+              style={n === 1 ? { gridColumnStart: first + 1 } : undefined}
+              key={n}
+              aria-pressed={n === date.getDate()}
+              onClick={() => select(new Date(y, m, n))}
+            >
+              <span className={days.includes(n) ? 'trained' : ''}>{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="between month-count">
+        <div>
+          <b>
+            {total} {total === 1 ? 'treino' : 'treinos'}
+          </b>
+          <p>Neste {year ? 'ano' : 'mês'}</p>
+        </div>
+        <div className="bars" aria-hidden="true">
+          {counts.map((n, i) => (
+            <i
+              key={i}
+              style={{
+                height: n
+                  ? Math.max(12, (n * 100) / Math.max(...counts)) + '%'
+                  : '3px',
+                opacity: n ? 0.42 + (0.58 * i) / (counts.length - 1) : 0.13,
+              }}
             />
           ))}
         </div>
-
-        {/* Legenda — mesmas classes que colorFor usa */}
-        <div className="flex items-center justify-end gap-2 pt-1">
-          <span className="font-mono-ui text-[11px] uppercase tracking-wider text-text-3">
-            menos
-          </span>
-          <span className="h-3 w-3 rounded-sm bg-bg-2" />
-          <span className="h-3 w-3 rounded-sm bg-accent/25" />
-          <span className="h-3 w-3 rounded-sm bg-accent/60" />
-          <span className="h-3 w-3 rounded-sm bg-accent" />
-          <span className="font-mono-ui text-[11px] uppercase tracking-wider text-text-3">
-            mais
-          </span>
-        </div>
       </div>
-    </SubScreen>
+      {!year && (
+        <>
+          <h2>{dayMonth(date)}</h2>
+          {!daily.length && (
+            <p className="empty">Nenhum treino registrado neste dia.</p>
+          )}
+          {daily.map((s) => {
+            const rows = sets?.filter((t) => t.sessionId === s.id) ?? [];
+            const exercises =
+              exs?.filter((e) => rows.some((r) => r.exerciseId === e.id)) ?? [];
+            const name =
+              workouts?.find((w) => w.id === s.workoutId)?.name ??
+              'Treino removido';
+            const cardio = exercises.length
+              ? exercises.every((e) => group(e) === 'Cardio')
+              : /cardio/i.test(name);
+            return (
+              <details key={s.id}>
+                <summary className="item">
+                  {cardio ? <Footprints /> : <Dumbbell />}
+                  <div>
+                    <strong>{cardio ? 'Cardio' : 'Musculação'}</strong>
+                    <p>
+                      {name}
+                      {exercises.length ? ' · ' + groups(exercises) : ''}
+                    </p>
+                  </div>
+                  <small>{minutes(s) || '< 1'} min</small>
+                </summary>
+                {exercises.map((e) => (
+                  <div key={e.id} className="log">
+                    {e.name}
+                    <span>
+                      {rows
+                        .filter((t) => t.exerciseId === e.id)
+                        .map((t) => fmt(t.weight) + ' kg × ' + t.reps)
+                        .join(', ')}
+                    </span>
+                  </div>
+                ))}
+                <p>{s.notes}</p>
+              </details>
+            );
+          })}
+        </>
+      )}
+      {nav}
+    </main>
   );
-}
-
-/* ────────── um mês ────────── */
-
-function MonthBlock({
-  year,
-  month,
-  name,
-  sessionsByDay,
-  colorFor,
-  tooltipFor,
-  todayKey,
-}: {
-  year: number;
-  month: number;
-  name: string;
-  sessionsByDay: Map<string, unknown[]>;
-  colorFor: (count: number) => string;
-  tooltipFor: (dateKey: string) => string;
-  todayKey: string;
-}) {
-  const cells = useMemo(() => buildMonth(year, month), [year, month]);
-  const trained = cells.reduce((acc, d) => {
-    if (!d) return acc;
-    return acc + (sessionsByDay.get(toLocalDateKey(d))?.length ?? 0);
-  }, 0);
-
-  return (
-    <div className="rounded-2xl border border-white/[0.06] bg-bg-1 p-3">
-      <div className="mb-2 flex items-baseline justify-between">
-        <span className="font-mono-ui text-[11px] font-bold uppercase tracking-wider text-text-1">
-          {name.slice(0, 3)}
-        </span>
-        {trained > 0 && (
-          <span className="font-mono-ui text-[10px] text-accent">{trained}</span>
-        )}
-      </div>
-
-      <div className="mb-1 grid grid-cols-7 gap-1">
-        {WEEKDAY_INITIALS.map((d, i) => (
-          <div
-            key={`${d}-${i}`}
-            className="text-center font-mono-ui text-[9px] text-text-3"
-          >
-            {d}
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 gap-1">
-        {cells.map((day, i) => {
-          if (!day) {
-            return <div key={`empty-${i}`} className="aspect-square" />;
-          }
-
-          const key = toLocalDateKey(day);
-          const count = sessionsByDay.get(key)?.length ?? 0;
-          const isFuture = day.getTime() > Date.now();
-          const isToday = key === todayKey;
-
-          return (
-            <div
-              key={key}
-              title={tooltipFor(key)}
-              aria-label={
-                count > 0
-                  ? `${day.getDate()}: ${count} treino(s)`
-                  : `${day.getDate()}: sem treino`
-              }
-              className={`aspect-square rounded-[4px] ${
-                isFuture ? 'bg-bg-2/40' : colorFor(count)
-              } ${isToday ? 'ring-1 ring-accent ring-offset-1 ring-offset-bg-1' : ''}`}
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* ────────── helpers ────────── */
-
-/**
- * Converte Date para string "YYYY-MM-DD" no FUSO LOCAL.
- * Nunca usar .toISOString() aqui — isso força UTC e quebra o calendário
- * quando o usuário treina à noite (Brasil = UTC-3).
- */
-function toLocalDateKey(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-/** Grade do mês: começa no domingo, com null nos espaços vazios. */
-function buildMonth(year: number, month: number): (Date | null)[] {
-  const first = new Date(year, month, 1);
-  const offset = first.getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells: (Date | null)[] = Array.from({ length: offset }, () => null);
-  for (let d = 1; d <= daysInMonth; d++) {
-    cells.push(new Date(year, month, d));
-  }
-  while (cells.length % 7 !== 0) cells.push(null);
-
-  return cells;
 }
