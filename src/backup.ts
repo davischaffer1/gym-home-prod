@@ -9,10 +9,11 @@ import { db } from './db';
    ══════════════════════════════════════════════════════════ */
 
 export const BACKUP_FORMAT = 'gym-home-prod.backup';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 /** Tabelas que entram no backup (todas as do db.ts). */
 export const BACKUP_TABLES = [
+  'workoutFolders',
   'workouts',
   'exercises',
   'sessions',
@@ -202,6 +203,7 @@ export async function importBackupFile(
 
 const LABELS: Partial<Record<BackupTable, [singular: string, plural: string]>> =
   {
+    workoutFolders: ['pasta', 'pastas'],
     workouts: ['treino', 'treinos'],
     exercises: ['exercício', 'exercícios'],
     sessions: ['sessão', 'sessões'],

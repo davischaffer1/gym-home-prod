@@ -1,8 +1,9 @@
 import { Nav, tabs } from './Design';
 import Home from './Home';
 import Evolution from './Evolution';
-import { Pencil, Copy, Trash2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { addWorkout } from './workoutFolders';
+import { Pencil, Copy, Trash2, FolderInput } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
 import SessionView from './SessionView';
@@ -36,8 +37,16 @@ export default function App() {
     navigate,
   } = useHashRoute();
   const [selectedWorkout, setSelectedWorkout] = useState<number | null>(null);
+  const revealWorkout = useRef<number | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const folders =
+    useLiveQuery(
+      () => db.workoutFolders.orderBy('id').reverse().toArray(),
+      []
+    ) ?? [];
+  const [folderId, setFolderId] = useState<number>();
+  const [creating, setCreating] = useState(false);
   const [workoutName, setWorkoutName] = useState('');
   const [exerciseName, setExerciseName] = useState('');
 
@@ -109,6 +118,7 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     setPickerOpen(false);
+    if (tab !== 'new') setFolderId(undefined);
     if (tab !== 'agenda') setAgendaDay(undefined);
   }, [tab, subView, inSession, sessionKey]);
   const currentIdx = TABS.indexOf(tab === 'new' ? 'home' : tab);
@@ -125,19 +135,21 @@ export default function App() {
 
   // ── Ações ──
   async function createWorkout() {
-    if (!workoutName.trim()) return;
-    const id = await db.workouts.add({
-      name: workoutName.trim(),
-      createdAt: Date.now(),
-    });
-    setWorkoutName('');
-    setSelectedWorkout(id);
-    setTab('home');
-    requestAnimationFrame(() =>
-      document
-        .querySelector('.workout [aria-expanded=true]')
-        ?.scrollIntoView({ block: 'start' })
-    );
+    if (!workoutName.trim() || creating) return;
+    setCreating(true);
+    try {
+      const id = await addWorkout(workoutName.trim(), folderId);
+      setWorkoutName('');
+      revealWorkout.current = id;
+      setSelectedWorkout(id);
+      setTab('home');
+    } catch (e) {
+      alert(
+        e instanceof Error ? e.message : 'Não foi possível criar o treino.'
+      );
+    } finally {
+      setCreating(false);
+    }
   }
 
   async function saveWorkoutName(id: number) {
@@ -162,35 +174,39 @@ export default function App() {
   }
 
   async function duplicateWorkout(id: number) {
-    const original = await db.workouts.get(id);
-    if (!original) return;
-
-    const originalExercises = await db.exercises
-      .where('workoutId')
-      .equals(id)
-      .sortBy('order');
-
-    const newWorkoutId = await db.workouts.add({
-      name: `${original.name} (cópia)`,
-      createdAt: Date.now(),
-    });
-
-    for (const ex of originalExercises) {
-      await db.exercises.add({
-        workoutId: newWorkoutId,
-        name: ex.name,
-        order: ex.order,
-        targetRepsMin: ex.targetRepsMin,
-        targetRepsMax: ex.targetRepsMax,
-        targetSets: ex.targetSets,
-        note: ex.note,
-        primaryGroup: ex.primaryGroup,
-        equipment: ex.equipment,
-        targetRIR: ex.targetRIR,
-        useRIR: ex.useRIR,
-      });
+    try {
+      const copyId = await db.transaction(
+        'rw',
+        db.workouts,
+        db.exercises,
+        async () => {
+          const original = await db.workouts.get(id);
+          if (!original) throw new Error('Este treino não existe mais.');
+          const exercises = await db.exercises
+            .where('workoutId')
+            .equals(id)
+            .sortBy('order');
+          const workoutId = await db.workouts.add({
+            folderId: original.folderId,
+            name: `${original.name} (cópia)`,
+            createdAt: Date.now(),
+          });
+          await db.exercises.bulkAdd(
+            exercises.map(({ id: _id, ...exercise }) => ({
+              ...exercise,
+              workoutId,
+            }))
+          );
+          return workoutId;
+        }
+      );
+      revealWorkout.current = copyId;
+      setSelectedWorkout(copyId);
+    } catch (e) {
+      alert(
+        e instanceof Error ? e.message : 'Não foi possível duplicar o treino.'
+      );
     }
-    setSelectedWorkout(newWorkoutId);
   }
 
   async function addExercise() {
@@ -288,6 +304,11 @@ export default function App() {
     return (
       <>
         <Home
+          folders={folders}
+          create={(folder) => {
+            setFolderId(folder);
+            setTab('new');
+          }}
           workouts={workouts ?? []}
           sessions={sessions ?? []}
           selected={selectedWorkout}
@@ -301,7 +322,7 @@ export default function App() {
             setInSession(true);
           }}
           nav={bottomNav}
-          editor={(w) => {
+          editor={(w, moveToFolder) => {
             if (editingWorkoutId === w.id) {
               return (
                 <Card key={w.id} variant="accent" glow>
@@ -327,8 +348,27 @@ export default function App() {
             }
 
             return (
-              <div className="py-4 space-y-3 animate-fade-in">
-                <div className="grid grid-cols-3 gap-2">
+              <div
+                className="py-4 space-y-3 animate-fade-in"
+                ref={(node) => {
+                  if (!node || revealWorkout.current !== w.id) return;
+                  requestAnimationFrame(() => {
+                    if (node.isConnected && revealWorkout.current === w.id) {
+                      node
+                        .closest('.workout')
+                        ?.scrollIntoView({ block: 'start' });
+                      revealWorkout.current = null;
+                    }
+                  });
+                }}
+              >
+                <div
+                  className={
+                    folders.length
+                      ? 'grid grid-cols-4 gap-2'
+                      : 'grid grid-cols-3 gap-2'
+                  }
+                >
                   <Button
                     variant="secondary"
                     size="sm"
@@ -346,6 +386,15 @@ export default function App() {
                   >
                     <Copy size={16} aria-label="Duplicar" />
                   </Button>
+                  {folders.length > 0 && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={moveToFolder}
+                    >
+                      <FolderInput aria-label="Mover treino" size={18} />
+                    </Button>
+                  )}
                   <Button
                     variant="danger"
                     size="sm"
@@ -439,11 +488,29 @@ export default function App() {
             autoFocus
             onKeyDown={(e) => e.key === 'Enter' && createWorkout()}
           />
+          {folders.length > 0 && (
+            <label className="folder-select">
+              Pasta
+              <select
+                value={folderId ?? ''}
+                onChange={(e) =>
+                  setFolderId(Number(e.target.value) || undefined)
+                }
+              >
+                <option value="">Sem pasta</option>
+                {folders.map((f) => (
+                  <option value={f.id} key={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <Button
             fullWidth
             size="lg"
             onClick={createWorkout}
-            disabled={!workoutName.trim()}
+            disabled={!workoutName.trim() || creating}
           >
             Criar Treino
           </Button>

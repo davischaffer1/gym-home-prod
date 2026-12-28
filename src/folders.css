@@ -1,0 +1,190 @@
+.workouts {
+  margin-bottom: 1.1em;
+}
+.folder-actions,
+.folder-heading,
+.folder-toggle,
+.folder-links,
+.folder-links button,
+.folder-option,
+.folder-delete {
+  display: flex;
+  align-items: center;
+}
+.folder-actions {
+  margin-right: -0.7em;
+}
+.folder-actions button,
+.folder-edit {
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.folder-heading {
+  border-bottom: var(--line);
+  gap: 0.3em;
+}
+.folder-toggle {
+  gap: 1em;
+  text-align: left;
+  flex: 1;
+  padding: 0.6em 0;
+  min-width: 0;
+}
+.folder-toggle > span:nth-child(2),
+.folder-option > span {
+  min-width: 0;
+  flex: 1;
+}
+.folder-toggle strong,
+.folder-option span,
+.folder-dialog p {
+  overflow-wrap: anywhere;
+}
+.folder-toggle strong {
+  font-size: 1.17em;
+  font-weight: 660;
+}
+.folder-toggle small,
+.folder-option small {
+  display: block;
+  margin-top: 0.23em;
+}
+.folder-toggle > svg {
+  flex: none;
+  transition: transform 0.18s;
+}
+.folder-toggle[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+  color: var(--orange);
+}
+.folder-edit {
+  color: var(--muted);
+  margin-right: -0.6em;
+}
+.folder-icon {
+  display: grid;
+  place-items: center;
+  width: 3.3em;
+  height: 3.1em;
+  border-radius: 1em;
+  color: var(--orange);
+  background: linear-gradient(130deg, #46250f, #221910);
+  box-shadow: inset 0 0 0 1px #ff73111c;
+}
+.folder-icon svg {
+  fill: #ff761321;
+}
+.folder-contents {
+  padding-left: 0.82em;
+  margin: 0.3em 0 0.55em 0.48em;
+  border-left: 2px solid #643516;
+}
+.folder-contents .item img {
+  width: 4.4em;
+  height: 3em;
+}
+.folder-contents .item:after {
+  left: 5.4em;
+}
+.folder-contents .item strong {
+  font-size: 1.09em;
+}
+.folder-contents .item {
+  min-height: 3.8em;
+}
+.folder-links {
+  justify-content: space-between;
+  gap: 0.35em;
+  color: var(--orange);
+}
+.folder-links button,
+.folder-delete,
+.folder-cancel {
+  gap: 0.55em;
+  min-height: 44px;
+  font-weight: 620;
+  font-size: 0.96em;
+}
+.folder-links button + button {
+  color: var(--muted);
+}
+.loose-title {
+  font-size: 1em;
+  color: var(--muted);
+  font-weight: 560;
+  margin: 1.2em 0 0.3em;
+}
+.folder-dialog {
+  padding: 0.95rem 1.15rem 1.3rem;
+  font-size: 1rem;
+}
+.folder-dialog form > label,
+.folder-dialog legend,
+.folder-select {
+  display: block;
+  font-weight: 620;
+  text-align: left;
+}
+.folder-dialog input:not([type='checkbox']),
+.folder-select select {
+  background: #211e1c;
+  border: 1px solid #403933;
+  border-radius: 0.9em;
+  color: var(--white);
+  font-weight: 500;
+  display: block;
+  width: 100%;
+  min-height: 3em;
+  padding: 0 0.9em;
+  margin: 0.48em 0 0.95em;
+}
+.folder-dialog fieldset {
+  min-width: 0;
+}
+.folder-dialog p {
+  font-size: 0.91em;
+  margin: 0.35em 0 0.8em;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.folder-dialog [role='alert'],
+.folder-delete {
+  color: #ff897c;
+}
+.folder-option {
+  gap: 0.85em;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  padding: 0.68em 0.1em;
+  min-height: 3.05em;
+  border-bottom: var(--line);
+}
+.folder-option input {
+  width: 1.24em;
+  height: 1.24em;
+  accent-color: var(--orange);
+}
+.folder-option svg {
+  color: var(--orange);
+}
+.folder-choices {
+  max-height: min(32dvh, 19rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.folder-dialog .orange,
+.folder-delete,
+.folder-cancel {
+  justify-content: center;
+  width: 100%;
+}
+.folder-dialog .orange {
+  margin-top: 0.95em;
+  min-height: 3em;
+}
+.folder-delete {
+  margin-top: 0.5em;
+}
