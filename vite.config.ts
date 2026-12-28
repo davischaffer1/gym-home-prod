@@ -10,7 +10,12 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'icon-192.png', 'icon-512.png', 'sw-notifications.js'],
+      includeAssets: [
+        'favicon.ico',
+        'gym-home-32.png',
+        'apple-touch-icon.png',
+        'sw-notifications.js',
+      ],
       manifest: {
         name: 'Meu Treino',
         short_name: 'Treino',
@@ -25,10 +30,10 @@ export default defineConfig({
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           {
-            src: 'icon-512.png',
+            src: 'icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'maskable',
           },
         ],
       },
